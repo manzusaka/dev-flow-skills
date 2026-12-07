@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 收尾用户在 OpenSpec change 中完成的工作。调用形式是 `/finalize-spec [change-name]`。上游是 `/implement`：实现、提交与审查都已完成，收尾不重开计划，不修改实现代码，不重跑测试。
 
-边界：只写入收尾产物（规格合并、summary.md、trace.md、CONTEXT.md/ADR 更新）与一次压缩提交；不合并回 base、不创建 PR（PR 由用户手动创建）、不丢弃工作、不清理 worktree。`spect` 缺失或报错时停止并报告，不代为安装。
+边界：只写入收尾产物（规格合并、summary.md、CONTEXT.md/ADR 更新）与一次压缩提交；不合并回 base、不创建 PR（PR 由用户手动创建）、不丢弃工作、不清理 worktree。`spect` 缺失或报错时停止并报告，不代为安装。
 
 ## Process
 
@@ -66,16 +66,9 @@ spect archive <change-name> -y
 
 ### 6. Squash into one commit
 
-确定压缩起点：先读 `trace.md` 的 implement section 中记录的 review fixed point；缺失时从 `HEAD` 往回找 commit message 引用 `<change-name>` 的最老提交，取其 parent。
+确定压缩起点：先读归档后 change 目录中 `implementation.md` 的 implement section 记录的 review fixed point；缺失时从 `HEAD` 往回找 commit message 引用 `<change-name>` 的最老提交，取其 parent。
 
-- 确定起点 → squash 范围为 [fixed point .. HEAD] 加上未提交的收尾产物。若范围内存在 message 不引用 `<change-name>` 的提交，列出它们并警告，用户确认后继续。在 `trace.md` 追加 finalize-spec section（change 目录已被 `spect archive` 移动，写入移动后的路径）：
-
-```text
-## finalize-spec
-- archive path: openspec/changes/archive/<日期>-<change-name>/
-```
-
-然后运行以下命令；若 `docs/architecture/<change-name>-stack.md` 存在，在 `git commit` 前额外暂存该文件：
+- 确定起点 → squash 范围为 [fixed point .. HEAD] 加上未提交的收尾产物。若范围内存在 message 不引用 `<change-name>` 的提交，列出它们并警告，用户确认后继续。运行以下命令；若 `docs/architecture/<change-name>-stack.md` 存在，在 `git commit` 前额外暂存该文件：
 
 ```bash
 git reset --soft <fixed point>
@@ -83,7 +76,7 @@ git add openspec/ <本次 /domain-modeling 写入的文件>
 git commit  # 复用被压缩的最老 change commit 的 message
 ```
 
-- 未找到起点 → 把未提交的收尾产物（含 `trace.md` 的 finalize-spec section 和本次 stack 文档，如存在）提交为新提交，message 为 `chore: finalize <change-name>`。
+- 未找到起点 → 把未提交的收尾产物（含本次 stack 文档，如存在）提交为新提交，message 为 `chore: finalize <change-name>`。
 
 只提交本次 change 相关的文件（`openspec/` 目录、本次 `/domain-modeling` 写入的文件与 `docs/architecture/<change-name>-stack.md`，如存在）；工作区中无关的未提交文件保持不动。
 
