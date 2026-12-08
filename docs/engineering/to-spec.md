@@ -93,7 +93,7 @@ openspec/changes/<change-name>/
 `to-spec` 是已确定 conversation 进入 OpenSpec planning 的入口：
 
 ```text
-grill-with-docs → to-spec → to-plan → implement → code-review
+grill-with-docs → to-spec → to-plan → implement（含内部双轴审查）
 ```
 
 它的上游负责确定需求；它负责确认 proposal 与 delta specs；`to-plan` 根据两者编写 design 和 tasks。收尾时它以 `Handoff Next Step` 章节提示用户显式运行 `/to-plan <change-name>`。

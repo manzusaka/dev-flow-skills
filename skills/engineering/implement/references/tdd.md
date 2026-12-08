@@ -30,4 +30,4 @@ Tests 应通过 public interfaces 或稳定业务规则函数的输入输出验�
 
 - **Observe RED.** 一次只写一个最小行为测试，运行聚焦测试命令，确认它稳定地因目标行为尚未实现而失败。若立即通过，或因测试代码、环境问题而失败，先检查并修正；仍无法得到可靠 RED 时停下该增量并报告原因，继续其他独立工作。
 - **Observe GREEN.** 只写足够让当前测试通过的业务代码，重跑聚焦测试并确认通过，再进入下一个增量。不要预判未来 tests 或添加 speculative features。
-- **Pure refactoring.** 不为行为不变的重构制造 RED；先确认当前行为测试为 GREEN，缺少测试时先补表征当前行为的测试并确认 GREEN，重构后复跑。重构不是 RED → GREEN 循环的自动阶段；实现后的重构由 review stage 处理。
+- **Pure refactoring.** 对行为不变的重构，直接修改代码并运行现有测试，不必制造 RED。重构不是 RED → GREEN 循环的自动阶段；实现后的重构由 review stage 处理。

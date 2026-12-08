@@ -169,4 +169,4 @@ Correct seam 是 test 能以 call site 中真实发生的方式触发 **real bug
 
 #### `/implement` handoff
 
-修复涉及多个 tasks、需要跨 session，或属于 OpenSpec change 时，在确认包中选择此执行方式。`/implement` 是 user-invoked；不要自动调用。用户批准后，请用户显式运行 `/implement`，并把已批准的确认包作为计划，同时传递 regression test、原始 loop、`[DEBUG-...]` 与 throwaway artifacts 的清理要求、root-cause message 要求，以及 architecture findings。当前 skill 在 handoff 后结束，不再进入 Phase 6。
+修复涉及多个 tasks、需要跨 session，或属于 OpenSpec change 时，在确认包中选择此执行方式。用户批准后，将已批准的确认包和 change name 作为 spec / 对话输入交给 `/implement`，同时传递 regression test、原始 loop、`[DEBUG-...]` 与 throwaway artifacts 的清理要求、root-cause message 要求，以及 architecture findings。当前 skill 在 handoff 后结束，不再进入 Phase 6。

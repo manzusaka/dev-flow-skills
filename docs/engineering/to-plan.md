@@ -103,7 +103,7 @@ Skill 会展示 proposed diffs；用户确认后才写入。没有合格内容�
 ## Where it fits
 
 ```text
-grill-with-docs → to-spec → to-plan → implement → code-review
+grill-with-docs → to-spec → to-plan → implement（含内部双轴审查）
 ```
 
-`to-spec` 固化 WHY 和 WHAT；`to-plan` 补齐 HOW 和 implementation plan；`implement` 按 `tasks.md` 中的 vertical slices 推进实现；`code-review` 用 OpenSpec artifacts 检查实现是否符合要求。收尾时 `to-plan` 以 `Handoff Next Step` 章节提示下一步：由用户显式运行 `/implement <change-name>`。
+`to-spec` 固化 WHY 和 WHAT；`to-plan` 补齐 HOW 和 implementation plan；`implement` 可将已确认的 spec 与计划作为上下文推进实现；`implement` 内部的双轴审查检查实现是否符合提供的需求。收尾时 `to-plan` 的 `Handoff Next Step` 说明如何把这些上下文和 change name 交给 `/implement`。

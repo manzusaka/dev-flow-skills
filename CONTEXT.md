@@ -14,7 +14,7 @@
 `wayfinder` 的工作单元：`docs/wayfinding/<map-name>/` 下一个独立的 markdown 文件，承载的问题需要通过 decision 解决，而不是要执行的 build slice。`wayfinder` 会先引入完整术语，之后再简称 record。
 
 **Implementation Record**:
-**OpenSpec change** 的实现记录：change 目录下的 `implementation.md`，记录实现变更、测试、功能影响和审查结果，供后续收尾参考。
+一次实现的记录：`docs/spec/<change-name>/implementation.md`，记录迭代过程、实现变更、测试、功能影响和审查结果。
 _Avoid_: Trace, execution log
 
 ### zero-to-design
@@ -29,4 +29,4 @@ _Avoid_: Trace, execution log
 
 - 一个 wayfinder **map** 包含多个 **Decision records**
 - 一个 **OpenSpec change** 包含多个按依赖顺序排列的 **Task group**
-- 一个 **OpenSpec change** 包含至多一份 **Implementation Record**（`implementation.md`）
+- 一次实现按 change name 对应一份 **Implementation Record**（`implementation.md`）

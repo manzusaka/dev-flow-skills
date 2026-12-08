@@ -1,5 +1,3 @@
 interface:
   display_name: "实现"
-  short_description: "基于 OpenSpec change 或 spec 构建工作"
-policy:
-  allow_implicit_invocation: false
+  short_description: "按需求和计划进行 TDD 实现与审查"

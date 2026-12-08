@@ -101,4 +101,4 @@ spect validate <change-name> --strict --no-interactive
 
 ## Handoff Next Step
 
-下一步由用户显式运行 `/implement <change-name>` 执行实现。
+下一步可将已确认的 spec 与计划作为上下文，连同 change name 交给 `/implement` 的 spec / 对话输入流程；设计产物流程需要 `requirement.md` 和 `plan.md`。

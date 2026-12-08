@@ -13,19 +13,18 @@
 - **[grill-with-docs](./grill-with-docs/SKILL.md)** - 追问式访谈，同时构建项目的 domain model、打磨术语，并内联更新 `CONTEXT.md` 与 ADRs。
 - **[to-spec](./to-spec/SKILL.md)** - 创建 OpenSpec proposal 与 delta specs，确认行为契约。
 - **[to-plan](./to-plan/SKILL.md)** - 基于已确认的 proposal 与 delta specs，经过架构 grilling 编写 design、按需设计 stack 与 tracer-bullet tasks。
-- **[implement](./implement/SKILL.md)** - 实现 OpenSpec change 或 spec 中指定的工作：对可观察行为和核心业务规则的变更使用内置 TDD 指引，按 `tasks.md` checkbox 状态续做，收尾统一提交并以 `/code-review` 审查。
 - **[finalize-spec](./finalize-spec/SKILL.md)** - 收尾已完成的 OpenSpec change：沉淀知识、生成摘要、委托 `spect archive` 归档并合并规格，并把本次 change 的提交压成单个 commit。
 
 ## Model-invoked
 
 模型或用户都可以调用（description 包含足够丰富的触发措辞，方便模型自动找到它们）。
 
+- **[implement](./implement/SKILL.md)** - 根据需求与计划、spec 或对话输入进行 TDD 实现，记录迭代过程，提交后执行 code review。
 - **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)** - 面向棘手 bug 和性能回退的纪律化诊断循环：reproduce -> minimise -> hypothesise -> instrument -> fix -> regression-test。
 - **[research](./research/SKILL.md)** - 对照高可信 primary sources 调研问题，并把带引用的 findings 保存为 repo 中的 Markdown 文件，作为 background agent 运行。
 - **[init-cli](./init-cli/SKILL.md)** - 检查、安装或更新 spect（精简版 OpenSpec CLI）命令；单文件可执行程序与 OpenSpec 模板随 skill 分发，安装无需联网与 npm。
 - **[domain-modeling](./domain-modeling/SKILL.md)** - 主动构建和打磨项目的 domain model：挑战术语、用场景做压力测试，并内联更新 `CONTEXT.md` 与 ADRs。
 - **[codebase-design](./codebase-design/SKILL.md)** - 用于设计 deep modules 的共享纪律和词汇：小 interface、清晰 seam、通过 interface 测试。
-- **[code-review](./code-review/SKILL.md)** - 对固定点之后的 diff 做双轴 review：**Standards**（是否遵循 repo 的编码规范，外加 Fowler smell baseline？）和 **Spec**（是否忠实实现了来源 spec？），作为并行 sub-agents 运行。
 - **[resolving-merge-conflicts](./resolving-merge-conflicts/SKILL.md)** - 逐 hunk 处理正在进行的 git merge 或 rebase conflict，按追溯到每一侧 primary source 的意图来解决，然后完成该操作——绝不 `--abort`。
 - **[wizard](./wizard/SKILL.md)** - 生成交互式 bash wizard，引导人完成只有他们能执行的步骤：provisioning 基础设施、设置 credentials 或 CI secrets、走查不熟悉的第三方 dashboard，或运行一次性 migration 或 cutover。
 - **[using-git-worktrees](./using-git-worktrees/SKILL.md)** - 确保 feature 工作在隔离的 workspace 中进行：优先原生 worktree 工具，没有时 fallback 到 git worktree，并完成 setup 与 baseline 验证。
