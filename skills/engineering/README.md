@@ -21,6 +21,7 @@
 
 - **[implement](./implement/SKILL.md)** - 根据需求与计划、spec 或对话输入进行 TDD 实现，记录迭代过程，提交后执行 code review。
 - **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)** - 面向棘手 bug 和性能回退的纪律化诊断循环：reproduce -> minimise -> hypothesise -> instrument -> fix -> regression-test。
+- **[test-case-generator](./test-case-generator/SKILL.md)** - 根据 `requirement.md` 中的测试点生成 Markdown 功能与 API 测试用例，并检查覆盖和语义。
 - **[research](./research/SKILL.md)** - 对照高可信 primary sources 调研问题，并把带引用的 findings 保存为 repo 中的 Markdown 文件，作为 background agent 运行。
 - **[init-cli](./init-cli/SKILL.md)** - 检查、安装或更新 spect（精简版 OpenSpec CLI）命令；单文件可执行程序与 OpenSpec 模板随 skill 分发，安装无需联网与 npm。
 - **[domain-modeling](./domain-modeling/SKILL.md)** - 主动构建和打磨项目的 domain model：挑战术语、用场景做压力测试，并内联更新 `CONTEXT.md` 与 ADRs。

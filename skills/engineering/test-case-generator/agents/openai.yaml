@@ -1,0 +1,3 @@
+interface:
+  display_name: "测试用例生成"
+  short_description: "按 requirement.md 测试点生成并检查用例"

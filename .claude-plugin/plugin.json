@@ -26,6 +26,7 @@
     "./skills/engineering/init-cli",
     "./skills/engineering/research",
     "./skills/engineering/resolving-merge-conflicts",
+    "./skills/engineering/test-case-generator",
     "./skills/engineering/using-git-worktrees",
     "./skills/engineering/wizard",
     "./skills/engineering/grill-with-docs",

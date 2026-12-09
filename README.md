@@ -48,6 +48,7 @@ npx skills@latest add manzusaka/dev-flow-skills
 
 - **[implement](./skills/engineering/implement/SKILL.md)** - 根据需求与计划、spec 或对话输入进行 TDD 实现，记录迭代过程，提交后执行 code review。
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)** - 面向棘手 bug 和性能回退的纪律化诊断循环：构建一个会对这个 bug 变红的 feedback loop → minimise → hypothesise → instrument → fix → regression-test。
+- **[test-case-generator](./skills/engineering/test-case-generator/SKILL.md)** - 根据 `requirement.md` 中的测试点生成 Markdown 功能与 API 测试用例，并检查覆盖和语义。
 - **[research](./skills/engineering/research/SKILL.md)** - 对照 high-trust primary sources 调研问题，并把带引用的 findings 保存为 Markdown 文件。
 - **[init-cli](./skills/engineering/init-cli/SKILL.md)** - 检查、安装或更新 spect（精简版 OpenSpec CLI）命令；单文件可执行程序与 OpenSpec 模板随 skill 分发，安装无需联网与 npm。
 - **[domain-modeling](./skills/engineering/domain-modeling/SKILL.md)** - 主动构建和打磨项目 domain model：挑战术语、用 edge-case scenarios 做压力测试，并内联更新 `CONTEXT.md` 与 ADRs。
