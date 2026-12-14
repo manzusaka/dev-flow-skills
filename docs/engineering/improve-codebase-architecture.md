@@ -23,7 +23,7 @@
 
 - 要设计一个你已经选定的 module，用 [codebase-design](https://aihero.dev/skills-codebase-design)——那是工作台，这是找出该往台上放什么的 survey。
 - 对于大到一次 session 装不下的整体 effort，用 [wayfinder](https://aihero.dev/skills-wayfinder)。
-- 对于"这个具体的东西坏了"，用 [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs)。当真正的发现是没有好 seam 可以锁住这个 bug 时，它会交还到这里。
+- 对于"这个具体的东西坏了"，用 [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) 定位根因；它在诊断报告和临时实验清理后结束。若要进一步探索测试 seam 等架构问题，再单独调用 `/improve-codebase-architecture`。
 
 ## Prerequisites
 

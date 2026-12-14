@@ -1,11 +1,15 @@
 ---
 name: diagnosing-bugs
-description: 面向棘手缺陷和性能回退的诊断循环。适用于用户说 “diagnose” / “debug this”，或报告某些东西 broken、throwing、failing、slow 时。
+description: 定位棘手缺陷和性能回退的根因。适用于用户说 “diagnose” / “debug this”，或报告某些东西 broken、throwing、failing、异常变慢时；产出有证据的诊断，不承担修复或一般性能优化。
 ---
 
 # Diagnosing Bugs
 
 面向棘手 bugs 的纪律。只有在明确说明理由时才跳过阶段。
+
+目标是证实根因、触发条件和代码位置，并提供可核查的因果证据。到诊断报告与临时实验清理为止；不输出修复方案、实施修复、建立正式回归测试或自动交接修复流程。
+
+定位时可以添加临时日志、插桩、复现脚本和测试。开始前记录相关文件的原有状态，结束时只清理本次实验内容，保留用户既有改动。诊断报告与必要的脱敏证据可以保留。
 
 探索 codebase 时，先读取 `CONTEXT.md`（如果存在），建立相关 modules 的清晰 mental model，并检查你将触碰区域的 ADRs。
 
@@ -17,13 +21,13 @@ description: 面向棘手缺陷和性能回退的诊断循环。适用于用户�
 
 ## Phase 1 - Build a feedback loop
 
-**这就是这个 skill 的核心。** 其他所有内容都是机械步骤。如果你拥有一个针对该 bug 的 **tight** pass/fail signal，即它会在 _这个_ bug 上变红，你就能找到原因；bisection、hypothesis-testing 和 instrumentation 都只是消费这个 signal。没有它，盯着代码看多久都救不了你。
+优先建立针对该 bug 的 **tight** pass/fail signal，即它会在 _这个_ bug 上变红；bisection、hypothesis-testing 和 instrumentation 用它检验因果关系。无法复现时，走下文的已有证据路径。
 
-在这里投入不成比例的精力。**要强硬、要有创造力、拒绝放弃。**
+优先投入精力让 loop 能准确捕获症状；当前环境无法复现时，转向已有证据路径。
 
 ### Ways to construct one - try them in roughly this order
 
-1. **Failing test**，放在能触达 bug 的 seam 上：unit、integration、e2e 都可以。
+1. **现有 failing test 或临时测试**，放在能触达 bug 的 seam 上：unit、integration、e2e 都可以。
 2. **Curl / HTTP script**，打到运行中的 dev server。
 3. **CLI invocation**，使用 fixture input，并把 stdout 与 known-good snapshot diff。
 4. **Headless browser script**（Playwright / Puppeteer），驱动 UI，并断言 DOM/console/network。
@@ -34,7 +38,7 @@ description: 面向棘手缺陷和性能回退的诊断循环。适用于用户�
 9. **Differential loop.** 用同一 input 跑 old-version vs new-version（或两个 configs），然后 diff outputs。
 10. **HITL bash script.** 最后手段。如果必须由人点击，就用 `scripts/hitl-loop.template.sh` 驱动 _人_，让 loop 仍保持结构化。捕获的输出反馈给你。
 
-构建正确的 feedback loop，bug 就修好了 90%。
+构建正确的 feedback loop，后续假设就有了可重复检验的依据。
 
 ### Tighten the loop
 
@@ -48,22 +52,26 @@ description: 面向棘手缺陷和性能回退的诊断循环。适用于用户�
 
 ### Non-deterministic bugs
 
-目标不是 clean repro，而是 **higher reproduction rate**。循环触发 100x、parallelise、加 stress、缩小 timing windows、注入 sleeps。50%-flake bug 可以调试；1% 不行。持续提高复现率，直到它可调试。
+目标不是 clean repro，而是 **higher reproduction rate**。循环触发 100x、parallelise、加 stress、缩小 timing windows、注入 sleeps。提高复现率，让实验结果可比较；无法获得可比较的结果时，转向已有证据路径并说明限制。
 
 ### When you genuinely cannot build a loop
 
-停下来并明确说明。列出你尝试过什么。向用户请求：(a) 能复现的环境访问权限，(b) 经 redact 的 captured artifact（HAR file、log dump、core dump、带 timestamps 的 screen recording），或 (c) 添加临时 production instrumentation 的许可。**不要** 在没有 loop 时继续 hypothesise。
+明确说明无法复现，并列出已经尝试过什么。使用已有日志、trace、dump、HAR 或带 timestamps 的 screen recording，结合对应版本的代码验证假设。记录每份证据对应的环境、输入、时间与代码位置，区分直接观察和推断。
 
-### Completion criterion - a tight loop that goes red
+这条路径可以进入 Phase 3/4：每个 prediction 都要说明如何用现有证据核查，以及缺少什么观测。证据不足时，报告未证实的假设、缺口和下一步取证方式；需要用户提供材料或权限才能继续时，先执行 Phase 5 的清理与报告。
 
-Phase 1 完成条件：loop **tight** 且 **red-capable**。你能指出 **一个 command**（script path、test invocation、curl），并且你已经至少运行过一次（展示 invocation 和 output，已 redact），且它满足：
+如果需要临时 production instrumentation，先获得相应许可。
 
-- [ ] **Red-capable** - 它驱动真实 bug code path，并断言 **用户的 exact symptom**，因此能在该 bug 上变红、修复后变绿。不是 "runs without erroring"，而是必须能 _catch this specific bug_。
+### Completion criterion - a loop or an evidence path
+
+有可运行的复现路径时，loop 应 **tight** 且 **red-capable**。你能指出 **一个 command**（script path、test invocation、curl），并且你已经至少运行过一次（展示 invocation 和 output，已 redact），且它满足：
+
+- [ ] **Red-capable** - 它驱动真实 bug code path，并断言 **用户的 exact symptom**，能区分症状发生与未发生。不是 "runs without erroring"，而是必须能 _catch this specific bug_。
 - [ ] **Deterministic** - 每次运行 verdict 相同（flaky bugs：按上文固定到高复现率）。
 - [ ] **Fast** - 秒级，而不是分钟级。
 - [ ] **Agent-runnable** - 你可以无人值守运行；human in the loop 只能通过 `scripts/hitl-loop.template.sh`。
 
-如果你发现自己在 command 存在前就读代码构建理论，**停下；直接跳到 hypothesis 正是这个 skill 要防止的失败。** 没有 red-capable command，就没有 Phase 2。
+无法构建 loop 时，完成条件改为：列出已尝试的复现方式、可用证据及其适用范围，再进入 Phase 3/4；跳过的复现与最小化步骤要明确记录。仅有可疑代码而无故障证据时，先报告取证缺口，不能宣称已定位。
 
 ## Phase 2 - Reproduce + minimise
 
@@ -71,19 +79,19 @@ Phase 1 完成条件：loop **tight** 且 **red-capable**。你能指出 **一�
 
 确认：
 
-- [ ] Loop 产出的 failure mode 是 **用户** 描述的那个，而不是附近另一个失败。Wrong bug = wrong fix。
+- [ ] Loop 产出的 failure mode 是 **用户** 描述的那个，而不是附近另一个失败。
 - [ ] Failure 能在多次运行中复现（或对于 non-deterministic bugs，复现率足够高，能用来调试）。
-- [ ] 你已捕获 exact symptom（error message、wrong output、slow timing），后续阶段可以验证 fix 确实解决它。
+- [ ] 你已捕获 exact symptom（error message、wrong output、slow timing），后续阶段用它检验根因假设。
 
 ### Minimise
 
 一旦变红，就把 repro 缩到 **仍会变红的最小场景**。逐个削减 inputs、callers、config、data 和 steps，每次削减后重新运行 loop；只保留 failure 的 load-bearing 部分。
 
-原因：minimal repro 会缩小 Phase 3 的 hypothesis space（可怀疑的 moving parts 更少），并成为 Phase 5 中干净的 regression test。
+原因：minimal repro 会缩小 Phase 3 的 hypothesis space（可怀疑的 moving parts 更少），让实验更容易区分候选根因。
 
 完成条件：**每个剩余元素都是 load-bearing**，移除任意一个都会让 loop 变绿。
 
-在 reproduce 并 minimise 之前不要继续。
+可复现路径在 reproduce 并 minimise 后继续；已有证据路径按 Phase 1 的替代完成条件进入 Phase 3。
 
 ## Phase 3 - Hypothesise
 
@@ -93,13 +101,15 @@ Phase 1 完成条件：loop **tight** 且 **red-capable**。你能指出 **一�
 
 > Format: "If <X> is the cause, then <changing Y> will make the bug disappear / <changing Z> will make it worse."
 
+已有证据路径的 prediction 应指向可核查的观测，例如：“如果 X 是原因，故障 trace 中应先出现 Y，再进入 Z 代码分支；若出现 W，则排除 X。”
+
 如果无法说明 prediction，这就是 vibe；丢弃或打磨它。
 
 **测试前把 ranked list 展示给用户。** 用户常常有 domain knowledge，可以立即重排（"we just deployed a change to #3"），或知道哪些 hypotheses 已被排除。便宜 checkpoint，大幅省时。不要因此阻塞；如果用户 AFK，就按你的排序继续。
 
 ## Phase 4 - Instrument
 
-每个 probe 都必须映射到 Phase 3 的某个具体 prediction。**一次只改变一个变量。**
+每个 probe 或已有证据核查都必须映射到 Phase 3 的某个具体 prediction。实验时**一次只改变一个变量**；分析已有材料时，记录支持或反驳 prediction 的具体观测。
 
 Tool preference：
 
@@ -109,64 +119,40 @@ Tool preference：
 
 **给每条 debug log 加唯一 prefix**，例如 `[DEBUG-a4f2]`。最后 cleanup 就能一次 grep。未打 tag 的 logs 会存活；带 tag 的 logs 要删除。
 
-**Perf branch。** 对 performance regressions，logs 通常不对。改为先建立 baseline measurement（timing harness、`performance.now()`、profiler、query plan），然后 bisect。先 measure，再 fix。
+**Perf branch。** 对 performance regressions，先明确异常变慢的场景与对照 baseline（timing harness、`performance.now()`、profiler、query plan）。有可比较的历史状态时使用 bisect；无法重跑时对照历史测量、profile 或 trace，并说明环境差异和测量限制。定位性能回退的原因，不扩展为一般性能优化。
 
-Phase 4 完成条件：证据支持至少一个 root-cause hypothesis；其他仍有竞争力的 hypotheses 已被排除，或明确不会改变本次修复决策。否则回到 Phase 3/4 继续验证，不要提出 fix。
+Phase 4 完成条件：证据能串起触发条件、具体代码位置与用户症状，支持 root-cause hypothesis，且其他仍有竞争力的 hypotheses 已被排除。仅发现相关性或可疑位置还不算证实。否则回到 Phase 3/4 继续验证；无法继续取证时，以未证实状态进入 Phase 5。
 
-## Phase 5 - Regression test + approval + execution
+## Phase 5 - Cleanup + diagnosis report
 
-在 fix 前写 regression test，但前提是存在 **correct seam**。
+先记录复现步骤、实验输入、命令和必要的脱敏输出，再清理临时实验内容。无论已定位、未证实，还是因缺少材料而停止，都执行清理：
 
-Correct seam 是 test 能以 call site 中真实发生的方式触发 **real bug pattern** 的地方。如果唯一可用 seam 太 shallow（bug 需要多个 callers，但 test 只有 single-caller；unit test 无法复制触发 bug 的 chain），那里的 regression test 会给出 false confidence。
+- [ ] 本次添加的 `[DEBUG-...]` 日志与其他临时插桩已移除。
+- [ ] 本次创建的临时脚本、测试、harness 与实验配置已清理，临时修改已恢复。
+- [ ] 对照开始时的状态检查差异，用户既有改动仍保留；如有无法恢复的实验残留，明确报告位置和原因。
 
-**如果不存在 correct seam，这本身就是发现。** 记录下来。Codebase architecture 阻止你锁住 bug；不要写一条 shallow test 制造 false confidence。后续用原始 Phase 1 loop 验证 fix。
-
-如果存在 correct seam：
-
-1. 把 minimised repro 变成该 seam 上的 failing test。
-2. 看它 fail。
-
-然后向用户输出一个紧凑的确认包：
+然后输出紧凑的诊断报告：
 
 ```markdown
 ### Diagnosis
+
+状态：已定位 / 未证实 / 因缺少材料而阻塞。
+
+症状与触发条件：<用户报告的 exact symptom、相关输入、环境和版本>
+根因与位置：<已证实的因果链及 file:line / function；未证实时明确说明>
 
 | Hypothesis | Verdict | Key evidence |
 | --- | --- | --- |
 | <hypothesis> | Root cause / Rejected / Uncertain | <decisive evidence> |
 
-### Fix plan
+### Evidence
 
-<修复方式、修改范围与执行方式（Direct fix 或 /implement）。合并说明行为变化、风险和未决问题；没有则写 None。>
+- <复现步骤、关键实验命令与脱敏输出；无法复现时列出日志 / trace / dump 来源与代码对应关系>
+- <证据限制、仍未排除的假设、缺口与下一步取证方式；没有则写 None>
 
-### Regression
+### Cleanup
 
-- Seam / assertion: <测试位置及捕获的 exact symptom；没有 correct seam 时明确写出>
-- Command: `<regression test 或原始 Phase 1 loop 的运行命令>`
+<已清理的临时实验内容，以及任何残留及原因>
 ```
 
-**等待用户明确批准。** 在此之前可以保留 failing regression test 和诊断 probes，但不得应用或保留任何改变产品行为的 fix。用户不回复就停在这里。
-
-批准只覆盖确认包中展示的方案。如果后续证据改变了 diagnosis、修改范围或外部行为，停止并提交更新后的确认包重新请求批准；等价的局部实现细节不需要重复确认。
-
-### Execution branches
-
-#### Direct fix
-
-修复局部、单一且能在当前 session 完成时：
-
-1. 应用最小 fix。
-2. 看 regression test 变绿（如果存在）。
-3. 重跑原始 Phase 1 loop，确认 original repro 不再复现。
-4. 完成 Phase 6 cleanup + post-mortem：
-   - [ ] Regression test 通过（或记录缺少 seam）
-   - [ ] 所有 `[DEBUG-...]` instrumentation 已移除（grep prefix）
-   - [ ] Throwaway prototypes 已删除（或移动到明确标记的 debug location）
-   - [ ] 已追问什么本可以预防这个 bug
-5. 输出 commit-ready 摘要，以及包含正确 hypothesis 的建议 commit / PR message。
-
-不要自动 commit；只有用户另行明确要求时才提交。如果预防措施涉及 architecture change（没有好 test seam、callers 缠绕、hidden coupling），带着具体细节建议用户显式调用 `/improve-codebase-architecture`。这个建议要在 fix 之后提出，不要在之前提出；现在你比开始时知道得更多。
-
-#### `/implement` handoff
-
-修复涉及多个 tasks、需要跨 session，或属于 OpenSpec change 时，在确认包中选择此执行方式。用户批准后，将已批准的确认包和 change name 作为 spec / 对话输入交给 `/implement`，同时传递 regression test、原始 loop、`[DEBUG-...]` 与 throwaway artifacts 的清理要求、root-cause message 要求，以及 architecture findings。当前 skill 在 handoff 后结束，不再进入 Phase 6。
+只有因果证据满足 Phase 4 完成条件时，状态才是“已定位”。报告与清理结束后，本 skill 结束。
